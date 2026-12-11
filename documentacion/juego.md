@@ -12,7 +12,7 @@ La experiencia debe ser entretenida y, al mismo tiempo, ayudar a entender que pe
 
 ## 2. Objetivo de la experiencia
 
-- Mostrar cuánto tiempo ahorra Lucía al escribir con abreviaciones en un periodo que todavía hay que definir.
+- Mostrar cuánto tiempo ahorra Lucía al escribir con abreviaciones: la primera partida utiliza una proyección anual de aproximadamente 89 minutos.
 - Dejar que la persona decida en qué actividades gastar ese tiempo dentro del juego.
 - Cuidar o acompañar a una mascota mediante acciones sencillas y animadas.
 - Al final, reunir visualmente las acciones realizadas y hacer visible el uso del tiempo ahorrado.
@@ -33,7 +33,7 @@ La experiencia debe ser entretenida y, al mismo tiempo, ayudar a entender que pe
 1. La persona ve un botón **Start**.
 2. Al pulsarlo, aparece una caja, un huevo u otro objeto por decidir.
 3. El objeto se abre y aparece por primera vez la mascota.
-4. Una introducción breve explica de forma indirecta que el tiempo disponible procede del tiempo que Lucía ahorra al abreviar. El texto exacto está pendiente.
+4. Una introducción breve explica que el saldo es una proyección anual del ahorro de Lucía al abreviar. Texto propuesto en inglés:\n\n> **LITTLE TIME**\n>\n> **You've got time!**\n>\n> Based on the average of Lucía's analyzed conversations, her abbreviations are projected to save about 89 minutes over a year.\n>\n> **89 MINUTES**\n>\n> That's time you can spend doing something else. Let's see what you can do with it!\n>\n> **PRESS START**\n\nLa introducción evita atribuir al año las 29.386 abreviaciones, que corresponden al periodo completo analizado.
 
 En otra conversación se exploró introducir el concepto mediante un chat ficticio entre dos personas que hablan de un juego nuevo y usan abreviaciones. También se propuso resaltar las abreviaciones y revelar su significado al pulsarlas. Es una propuesta para la introducción, no una decisión cerrada.
 
@@ -55,39 +55,54 @@ Se podrá volver a jugar, aunque la variabilidad entre partidas aún no está de
 
 ## 5. Tiempo disponible y relación con los datos
 
-En el diseño actual se ha planteado empezar con **88 minutos** para gastar. El tiempo funciona como el recurso o moneda del juego: cada actividad tiene un coste y reduce el saldo disponible.
+### Saldo de la primera partida
 
-La cifra de 88 minutos es una cantidad planteada para el juego, pero todavía no está documentado cómo se calcula a partir del ahorro real de Lucía. Antes de presentarla como equivalencia exacta, hay que definir:
+El juego utiliza **89 minutos** como presupuesto para las acciones de la mascota. El saldo representa una proyección del ahorro de escritura durante **un año**, no el ahorro medido durante un año concreto.
 
-- A qué periodo de conversaciones corresponde (por ejemplo, un día, una semana o todo el conjunto analizado).
-- Cómo se transforma el ahorro de caracteres en minutos.
-- Si el saldo inicial será siempre fijo o cambiará al elegir otro periodo o conjunto de datos.
-- Cómo se explicará la estimación para que no parezca una medición exacta si no lo es.
+La proyección parte de una media diaria calculada sobre el periodo completo analizado:
 
-Hasta validar esa relación, el juego debe describir los 88 minutos como una cantidad de diseño o una estimación, no como un resultado demostrado.
+- **62.975 caracteres ahorrados** en **1.286 días**.
+- Velocidad de referencia: **200 caracteres por minuto**.
+- Cálculo: 62.975 ÷ 1.286 × 365 ÷ 200 = **89,38 minutos al año**, aproximadamente **89,4 minutos**.
+- Para simplificar la mecánica, se redondea a **89 minutos** (1 h 29 min).
+
+La proyección supone que el promedio del periodo analizado se mantiene durante un año. No describe un año calendario observado.
+
+**Cambio respecto al planteamiento anterior:** una versión inicial del juego utilizaba 88 minutos como cantidad de diseño sin relación documentada con los datos. Ese valor queda sustituido por los 89 minutos de la proyección anual.
+
+### Recurso del juego
+
+El tiempo funciona como presupuesto: cada actividad tiene un coste que se resta del saldo inicial. La persona puede elegir libremente cómo combinar las acciones. La suma de los ocho costes iniciales es **89 minutos**.
+
+Los costes son decisiones de diseño para la partida; no equivalen a la duración real de esas actividades ni forman parte del cálculo estadístico del ahorro.
 
 ## 6. Actividades y recompensas
 
-Se han mencionado actividades como:
+La primera versión contempla **ocho acciones cotidianas**, con una duración breve para poder combinarlas dentro del presupuesto de 89 minutos:
 
-- Pintar o dibujar. (5 min)
-- Pescar. (20 min)
-- Plantar o cuidar una planta. (15 min)
-- Dormir. (10 min)
-- Escuchar música. (3 min)
-- Jugar a un videojuego. (15 min)
-- Comer. (5 min)
-- Leer. (10 min)
+| Acción | Coste en el juego |
+| --- | ---: |
+| Escuchar música | 10 min |
+| Echarse una siesta | 15 min |
+| Preparar un snack | 12 min |
+| Dar un paseo | 20 min |
+| Bailar | 10 min |
+| Leer un libro | 8 min |
+| Llamar a una amiga | 9 min |
+| Regar las plantas | 5 min |
+| **Total** | **89 min** |
 
-Se había planteado contar con **ocho actividades** en total. La lista definitiva, el coste de cada actividad y los premios o cambios que desbloquea siguen pendientes de confirmar. Se pueden usar más de una vez siempre que tengas tiempo suficiente.
+El personaje puede elegir libremente cómo gastar sus minutos. Estos tiempos son costes de juego, no duraciones medidas o recomendaciones para realizar las actividades en la vida real.
 
-Cada actividad debería especificar:
+Cada acción debe especificar:
 
-| Elemento | Definición pendiente |
+| Elemento | Definición |
 | --- | --- |
 | Nombre y acción | Qué hace la mascota |
 | Animación | Qué ocurre en pantalla |
 | Premio o cambio | Qué aparece, se consigue o cambia después |
+
+La presentación visual de las actividades, sus animaciones y las recompensas siguen abiertas a diseño.
 
 ## 7. Mascota y espacio
 
@@ -99,17 +114,20 @@ Cada actividad debería especificar:
 
 ## 8. Datos disponibles y rigor
 
-El proyecto analiza los mensajes escritos por Lucía en tres conversaciones: Natiss, Raúl y el grupo «Les calamardes».
+El proyecto analiza los mensajes escritos por Lucía en tres conversaciones: Natiss, Raúl y el grupo «Les calamardes». El periodo analizado comprende **1.286 días**.
 
-Cifras preliminares documentadas:
+Cifras de trabajo utilizadas para la proyección del juego:
 
-- 99.480 mensajes analizados.
-- 13 abreviaciones identificadas.
-- 29.466 usos contabilizados.
-- 59.787 letras ahorradas estimadas.
-- Porcentaje preliminar de mensajes con abreviaciones: Natiss 8,57 %, Les calamardes 7,49 % y Raúl 6,62 %.
+- **99.443 mensajes** atribuidos a Lucía en el resumen global.
+- **13 abreviaciones** en el inventario.
+- **29.386 usos** según el desglose del inventario preliminar. Esta cifra corresponde al periodo completo analizado, no a un año.
+- **62.975 caracteres ahorrados**, contando también los espacios de las expresiones desarrolladas.
+- **59.678 letras ahorradas**, si se excluyen esos espacios.
+- Velocidad de referencia: **200 caracteres por minuto**.
 
-Estas cifras siguen pendientes de validación. Hay que revisar el inventario, el contexto de formas ambiguas como «xq» y «x» y el método de cálculo. El periodo exacto que abarcan los datos también debe quedar claro si se utilizará para calcular el saldo del juego.
+La equivalencia de **89,4 minutos por año** se calcula proyectando el ahorro medio diario del periodo de 1.286 días a 365 días. Se redondea a 89 minutos para la partida.
+
+**Revisión pendiente:** en otra parte del contexto aparece un total de **29.466 usos**, 80 más que la suma del inventario preliminar (29.386). También se deben revisar formas ambiguas como «xq» y «x». Hasta cotejar esas cifras y el método, el resultado se presentará como una estimación de trabajo, no como una medición exacta.
 
 ## 9. Datos de Lucía y posible modo para otras personas
 
@@ -134,7 +152,7 @@ Este modo es una idea futura, no parte confirmada de la primera versión. Una op
 **Para que la partida pueda jugarse también habrá que definir e incluir:**
 
 - La breve introducción.
-- El saldo inicial de tiempo y su explicación.
+- El saldo inicial de 89 minutos y su explicación como proyección anual.
 - Las ocho actividades o la selección inicial que se acuerde.
 - El coste y la animación de cada actividad.
 - El estado final y la recopilación de acciones.
@@ -153,13 +171,13 @@ Antes de incluir mensajes reales, habrá que acordar qué se puede mostrar y có
 - Elegir el aspecto de la mascota y el objeto del que aparece.
 - Definir el escenario donde transcurre la partida.
 - Escribir el texto introductorio y decidir si incluirá el chat ficticio interactivo.
-- Aclarar qué representa exactamente el saldo de 88 minutos y qué periodo de datos utiliza.
+- Mantener visible que los 89 minutos representan una proyección anual, no un año observado.
 - Definir las ocho actividades, sus costes, animaciones y recompensas.
 - Decidir cómo se comportan las actividades cuando queda menos tiempo que su coste.
 - Diseñar el resumen final y qué muestra además de la lista de acciones.
 - Decidir qué aporta una segunda partida y cómo dar variedad.
 - Confirmar si se usarán solo los datos de Lucía o si se explorará más adelante un modo para datos propios.
-- Validar las cifras y el método antes de afirmar una equivalencia exacta entre abreviaciones y minutos.
+- Resolver la diferencia de 80 usos entre el inventario (29.386) y el total contextual alternativo (29.466), y validar el método antes de presentar la equivalencia como exacta.
 
 ## 13. Criterios para considerar la idea lista para programar
 
