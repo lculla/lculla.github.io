@@ -12,7 +12,14 @@ const moodPoints = { music: 10, read: 8, dance: 15, nap: 12, walk: 10, call: 15,
 const miniModes = [
   { id: "memory", title: "Memori de abreviaciones", description: "Encuentra las parejas de abreviación y palabra original." },
   { id: "runner", title: "Corre por las abreviaciones", description: "Salta las piedras, agáchate bajo las nubes y recoge abreviaciones." },
-  { id: "coming-soon", title: "Minijuego 3", description: "Próximamente · lo diseñaremos juntas." },
+  { id: "order", title: "Ordena el mensaje", description: "Reconstruye mensajes breves con las piezas desordenadas." },
+];
+const orderPhrases = [
+  ["q", "ganas", "de", "dormir"],
+  ["m", "gusta", "esa", "canción"],
+  ["tb", "quiero", "ir", "contigo"],
+  ["ns", "qué", "hacer", "hoy"],
+  ["esq", "llego", "tarde"],
 ];
 const petChoices = [
   { id: "rose", name: "La conejita", color: "rosa" },
@@ -32,7 +39,8 @@ const activities = [
 
 const screens = {
   intro: document.querySelector("#screen-data-intro"), start: document.querySelector("#screen-start"),
-  reveal: document.querySelector("#screen-reveal"), game: document.querySelector("#screen-game"), end: document.querySelector("#screen-end"),
+  reveal: document.querySelector("#screen-reveal"), howto: document.querySelector("#screen-howto"),
+  game: document.querySelector("#screen-game"), end: document.querySelector("#screen-end"),
 };
 const state = {
   remaining: STARTING_MINUTES, spent: 0, earned: 0, actions: [],
@@ -70,6 +78,15 @@ let runnerDuck = false;
 let runnerJumpVelocity = 0;
 let runnerGameInterval = null;
 let selectedPetIndex = 0;
+let moodFeedbackTimer = null;
+let orderRound = 0;
+let orderScore = 0;
+let orderSeconds = 30;
+let orderSelected = [];
+let orderPhrase = [];
+let orderTileOrder = [];
+let orderTimer = null;
+let orderFeedbackTimer = null;
 
 function renderPetChoices() {
   const parcel = (choice, index) => `<button type="button" class="parcel-choice${index === selectedPetIndex ? " is-selected" : ""}" data-pet-index="${index}" data-variant="${choice.id}" aria-label="Elegir caja: ${choice.name}" aria-pressed="${index === selectedPetIndex}"><span class="parcel"><span class="parcel-lid"></span><span class="parcel-box"><span class="parcel-ribbon"></span><span class="parcel-bow">✦</span></span></span></button>`;
@@ -92,6 +109,11 @@ function setPetChoice(index) {
   revealPet.dataset.pet = selected.id;
   revealPet.className = `pet pet-reveal pet-skin-${selected.id}`;
   revealPet.setAttribute("aria-label", selected.name);
+  const howtoPet = $("#howto-pet");
+  howtoPet.dataset.pet = selected.id;
+  howtoPet.className = `pet pet-idle pet-skin-${selected.id}`;
+  howtoPet.setAttribute("aria-label", selected.name);
+  $("#howto-pet-name").textContent = selected.name;
 }
 
 function showScreen(name) {
@@ -114,6 +136,18 @@ function updateMoodUI() {
   $("#mood-value").textContent = state.mood;
   $("#mood-fill").style.width = `${state.mood}%`;
   $("#mood-progress").setAttribute("aria-valuenow", String(state.mood));
+  const label = state.mood === 0 ? "Conociéndonos" : state.mood < 20 ? "Tranquila" : state.mood < 50 ? "A gusto" : state.mood < 80 ? "Contenta" : state.mood < 100 ? "Con ganas de bailar" : "Felicísima";
+  $("#mood-state").textContent = label;
+}
+
+function showMoodFeedback(message) {
+  const feedback = $("#mood-feedback");
+  feedback.textContent = message;
+  feedback.classList.remove("is-active");
+  void feedback.offsetWidth;
+  feedback.classList.add("is-active");
+  window.clearTimeout(moodFeedbackTimer);
+  moodFeedbackTimer = window.setTimeout(() => feedback.classList.remove("is-active"), 1700);
 }
 
 function addMinutes(amount) {
@@ -125,6 +159,8 @@ function addMinutes(amount) {
 function awardMood(amount) {
   const before = state.mood;
   state.mood = Math.min(100, state.mood + amount);
+  const gained = state.mood - before;
+  let rewardMessage = "";
   [50, 100].forEach((level) => {
     if (before < level && state.mood >= level && !state.unlocked.includes(level)) {
       state.unlocked.push(level);
@@ -133,9 +169,11 @@ function awardMood(amount) {
       trinket.title = level === 50 ? "Felicidad 50 · una estrella para la habitación" : "Felicidad 100 · un corazón para la habitación";
       trinket.textContent = level === 50 ? "✦" : "♡";
       wallArt.append(trinket);
+      rewardMessage = level === 50 ? "¡Nueva estrella!" : "¡Nuevo corazón!";
     }
   });
   updateMoodUI();
+  if (gained > 0) showMoodFeedback(rewardMessage ? `+${gained} · ${rewardMessage}` : `+${gained} felicidad`);
 }
 
 function renderActivities() {
@@ -230,6 +268,7 @@ function chooseActivity(id) {
     state.streak = [];
     awardMood(5);
     addMinutes(5);
+    showMoodFeedback("¡Plan variado! +5 min");
   }
   const motionClasses = ["pet-dance", "pet-bounce", "pet-sleep", "pet-read", "pet-play", "pet-music", "pet-eat", "pet-walk", "pet-call", "pet-water"];
   pet.classList.remove(...motionClasses);
@@ -273,7 +312,7 @@ function finishGame() {
 }
 
 function renderMiniModes() {
-  $("#mini-modes").innerHTML = miniModes.map((mode) => `<button type="button" class="mini-mode" data-mode="${mode.id}" ${mode.id === "coming-soon" ? "disabled" : ""}><strong>${mode.title}</strong><span>${mode.description}</span></button>`).join("");
+  $("#mini-modes").innerHTML = miniModes.map((mode) => `<button type="button" class="mini-mode" data-mode="${mode.id}"><strong>${mode.title}</strong><span>${mode.description}</span></button>`).join("");
   $("#mini-modes").querySelectorAll("[data-mode]").forEach((button) => button.addEventListener("click", () => startMiniGame(button.dataset.mode)));
 }
 
@@ -287,13 +326,16 @@ function stopRunner() {
 
 function closeMiniGame() {
   stopRunner();
+  stopOrderGame();
   if (miniDialog.open) miniDialog.close();
 }
 
 function showMiniMenu() {
   stopRunner();
+  stopOrderGame();
   $("#memory-board").hidden = true;
   $("#runner-game").hidden = true;
+  $("#order-game").hidden = true;
   $("#mini-result").hidden = true;
   $("#mini-return").hidden = true;
   $("#finish-game-from-menu").hidden = false;
@@ -310,7 +352,7 @@ function openMiniGame() {
 
 function startMiniGame(modeId) {
   const mode = miniModes.find((item) => item.id === modeId);
-  if (!mode || modeId === "coming-soon") return;
+  if (!mode) return;
   $("#mini-title").textContent = mode.title;
   $("#mini-description").textContent = mode.description;
   $("#mini-modes").hidden = true;
@@ -319,6 +361,7 @@ function startMiniGame(modeId) {
   $("#finish-game-from-menu").hidden = true;
   if (modeId === "memory") startMemoryGame();
   if (modeId === "runner") startRunnerGame();
+  if (modeId === "order") startOrderGame();
 }
 
 function startMemoryGame() {
@@ -359,6 +402,99 @@ function flipMemoryCard(index) {
     });
     memoryOpen = [];
   }, 850);
+}
+
+function stopOrderGame() {
+  window.clearInterval(orderTimer);
+  window.clearTimeout(orderFeedbackTimer);
+  orderTimer = null;
+  orderFeedbackTimer = null;
+}
+
+function startOrderGame() {
+  stopOrderGame();
+  orderRound = 0;
+  orderScore = 0;
+  orderSeconds = 30;
+  $("#order-game").hidden = false;
+  presentOrderRound();
+  updateOrderHud();
+  orderTimer = window.setInterval(() => {
+    orderSeconds = Math.max(0, orderSeconds - 1);
+    updateOrderHud();
+    if (orderSeconds === 0) finishOrderGame();
+  }, 1000);
+}
+
+function updateOrderHud() {
+  $("#order-round").textContent = `MENSAJE ${Math.min(orderRound + 1, orderPhrases.length)} / ${orderPhrases.length}`;
+  $("#order-time").textContent = `${orderSeconds} s`;
+  $("#order-score").textContent = `${orderScore} / ${orderPhrases.length}`;
+}
+
+function presentOrderRound() {
+  orderPhrase = orderPhrases[orderRound];
+  orderSelected = [];
+  orderTileOrder = orderPhrase.map((_, index) => index).sort(() => Math.random() - 0.5);
+  $("#order-feedback").textContent = "";
+  renderOrderTiles();
+  updateOrderHud();
+}
+
+function renderOrderTiles() {
+  const answer = $("#order-answer");
+  answer.innerHTML = orderSelected.length ? orderSelected.map((tokenIndex, position) => `<button type="button" class="order-word is-chosen" data-remove-order="${position}" aria-label="Quitar ${orderPhrase[tokenIndex]}">${orderPhrase[tokenIndex]}</button>`).join("") : '<span class="order-placeholder">Tu mensaje aparecerá aquí</span>';
+  answer.querySelectorAll("[data-remove-order]").forEach((button) => button.addEventListener("click", () => {
+    orderSelected.splice(Number(button.dataset.removeOrder), 1);
+    renderOrderTiles();
+  }));
+  const tiles = $("#order-tiles");
+  tiles.innerHTML = orderTileOrder.map((tokenIndex) => `<button type="button" class="order-word" data-order-token="${tokenIndex}" ${orderSelected.includes(tokenIndex) ? "disabled" : ""}>${orderPhrase[tokenIndex]}</button>`).join("");
+  tiles.querySelectorAll("[data-order-token]").forEach((button) => button.addEventListener("click", () => {
+    const tokenIndex = Number(button.dataset.orderToken);
+    if (!orderSelected.includes(tokenIndex)) orderSelected.push(tokenIndex);
+    renderOrderTiles();
+  }));
+}
+
+function finishOrderGame() {
+  if (!orderTimer && $("#order-game").hidden) return;
+  stopOrderGame();
+  const minutes = orderScore ? Math.min(5, Math.max(2, orderScore)) : 0;
+  const title = orderScore >= 4 ? "¡Mensaje reconstruido!" : "Reto completado";
+  const message = `Has ordenado ${orderScore} de ${orderPhrases.length} mensajes usando abreviaciones.`;
+  finishMiniGame(minutes, message, title);
+}
+
+function advanceOrderRound() {
+  orderRound += 1;
+  if (orderRound >= orderPhrases.length) {
+    finishOrderGame();
+    return;
+  }
+  presentOrderRound();
+}
+
+function checkOrderMessage() {
+  if (orderSelected.length !== orderPhrase.length) {
+    $("#order-feedback").textContent = "Usa todas las piezas para completar el mensaje.";
+    return;
+  }
+  const isCorrect = orderSelected.every((tokenIndex, position) => tokenIndex === position);
+  if (isCorrect) {
+    orderScore += 1;
+    updateOrderHud();
+    $("#order-feedback").textContent = "¡Así tiene sentido!";
+    window.clearTimeout(orderFeedbackTimer);
+    orderFeedbackTimer = window.setTimeout(advanceOrderRound, 600);
+  } else {
+    $("#order-feedback").textContent = "Prueba otro orden; puedes tocar una pieza para quitarla.";
+  }
+}
+
+function undoOrderMessage() {
+  orderSelected.pop();
+  renderOrderTiles();
 }
 
 function startRunnerGame() {
@@ -446,8 +582,10 @@ function endRunner(title) {
 }
 
 function showMiniResult(minutes, message, title = "¡Buen trabajo!", alreadyAwarded = false) {
+  stopOrderGame();
   $("#memory-board").hidden = true;
   $("#runner-game").hidden = true;
+  $("#order-game").hidden = true;
   $("#mini-result").innerHTML = `<strong>${title}</strong><span>${message}</span>${alreadyAwarded ? "" : `<span>${minutes ? `Has ganado ${minutes} ${minutes === 1 ? "minuto" : "minutos"}.` : "Sigue jugando para conseguir minutos."}</span>`}`;
   $("#mini-result").hidden = false;
   $("#mini-return").hidden = false;
@@ -478,13 +616,16 @@ $("#start-button").addEventListener("click", () => {
 });
 $("#pet-prev").addEventListener("click", () => setPetChoice(selectedPetIndex - 1));
 $("#pet-next").addEventListener("click", () => setPetChoice(selectedPetIndex + 1));
-$("#enter-button").addEventListener("click", () => { resetGame(); showScreen("game"); });
+$("#enter-button").addEventListener("click", () => showScreen("howto"));
+$("#howto-enter").addEventListener("click", () => { resetGame(); showScreen("game"); });
 $("#play-again-button").addEventListener("click", returnToStart);
 $("#restart-button").addEventListener("click", returnToStart);
 $("#home-button").addEventListener("click", (event) => { event.preventDefault(); returnToStart(); });
 $("#open-minigame").addEventListener("click", openMiniGame);
 $("#close-minigame").addEventListener("click", closeMiniGame);
 $("#mini-return").addEventListener("click", showMiniMenu);
+$("#order-undo").addEventListener("click", undoOrderMessage);
+$("#order-check").addEventListener("click", checkOrderMessage);
 $("#finish-game-from-menu").addEventListener("click", () => { closeMiniGame(); finishGame(); });
 miniDialog.addEventListener("click", (event) => { if (event.target === miniDialog) closeMiniGame(); });
 document.addEventListener("keydown", handleRunnerKeyDown);
