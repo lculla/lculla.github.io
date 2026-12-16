@@ -640,12 +640,12 @@ body.is-playing .mini-game-button:active:not(:disabled) { transform:translateX(-
 .howto-step { align-self:start; }
 .howto-pet-stage { width:128px;height:135px; }
 .howto-pet-stage .pet { transform:scale(.8); }
-.howto-card { padding:18px 30px 16px; }
-.browser-window .howto-card h2 { margin:12px 0 6px; }
-.howto-intro { margin-bottom:13px;font-size:13px; }
+.howto-card { padding:8px 24px 12px; }
+.browser-window .howto-card h2 { margin:8px 0 4px; }
+.howto-intro { margin-bottom:8px;font-size:13px; }
 .howto-pet-panel { min-height:0;padding:9px;gap:4px; }
-.howto-pet-stage { width:112px;height:105px; }
-.howto-pet-stage .pet { scale:.66;transform-origin:center bottom; }
+.howto-pet-stage { width:112px;height:143px; }
+.howto-pet-stage .pet { scale:.82;transform-origin:center bottom; }
 .howto-pet-panel>span { font-size:10px;line-height:1.3; }
 .pet-name-control { gap:3px;font-size:6px; }
 .pet-name-control input { height:25px;padding:4px 8px;font-size:10px; }
@@ -653,12 +653,12 @@ body.is-playing .mini-game-button:active:not(:disabled) { transform:translateX(-
 .accessory-control strong { min-width:70px;font-size:9px; }
 .howto-happiness-preview { margin-top:2px;padding:6px 8px;gap:4px;font-size:7px; }
 .howto-happiness-preview strong { font-size:7px; }
-.howto-steps { gap:8px; }
-.howto-step { padding:10px 11px;gap:9px; }
-.howto-step h3 { margin-bottom:4px;font-size:12px; }
-.howto-step p { font-size:10px;line-height:1.35; }
-.howto-note { margin:10px 0 9px;padding:7px 11px;font-size:10px; }
-.howto-enter { min-height:46px; }
+.howto-steps { gap:6px; }
+.howto-step { padding:8px 9px;gap:8px; }
+.howto-step h3 { margin-bottom:3px;font-size:11px; }
+.howto-step p { font-size:9.5px;line-height:1.3; }
+.howto-note { margin:7px 0 6px;padding:6px 10px;font-size:9.5px; }
+.howto-enter { min-height:40px;padding:8px 18px; }
 .pet-name-control { width:100%;display:grid;gap:4px;color:#52747c;font:700 7px/1.2 var(--mono);letter-spacing:.08em;text-align:left; }
 .pet-name-control input { width:100%;height:30px;padding:5px 9px;color:#244b57;background:#fff;border:1px solid #cde8e3;border-radius:10px;font:500 11px/1.2 'Trebuchet MS',Arial,sans-serif;letter-spacing:0; }
 .pet-name-control input:focus { outline:2px solid #69c9bd;outline-offset:1px; }
