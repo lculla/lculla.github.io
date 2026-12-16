@@ -101,6 +101,7 @@ let audioContext = null;
 let musicTimer = null;
 let musicEnabled = true;
 let musicStarted = false;
+let musicPhraseIndex = 0;
 let effectsEnabled = true;
 let activeMusicTones = [];
 
@@ -137,16 +138,36 @@ function softTone(frequency, startAt, duration, volume, type = "sine", channel =
   }, { once: true });
 }
 
+const songScale = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25];
+const songMotifs = [
+  [0,2,4,2,1,2,4,5,4,2,1,0,2,4,2,1], [0,2,3,5,4,3,2,1,0,2,4,2,1,0,1,2],
+  [2,4,5,4,2,3,4,2,1,2,4,5,7,5,4,2], [0,1,2,4,2,1,0,2,3,2,1,0,1,2,0,0],
+  [4,5,7,5,4,2,3,4,5,4,2,1,2,4,2,0], [1,2,4,5,4,2,1,0,2,3,4,2,1,0,1,2],
+  [0,2,4,5,7,5,4,2,3,4,2,1,0,1,2,0], [2,3,4,2,1,0,1,2,4,5,4,2,1,2,0,0],
+  [0,2,4,2,3,4,5,4,2,1,0,1,2,4,2,1], [4,2,3,4,5,7,5,4,2,3,4,2,1,0,2,0],
+  [1,2,4,2,0,1,2,4,5,4,2,1,0,1,2,0], [0,4,5,4,2,3,4,5,7,5,4,2,1,2,1,0],
+  [2,4,2,1,0,2,4,5,4,2,3,4,2,1,0,0], [0,1,2,3,4,2,1,0,2,4,5,4,2,1,2,0],
+  [4,5,4,2,3,4,5,7,5,4,2,1,2,4,2,1], [0,2,3,4,2,1,0,1,2,4,5,4,2,1,0,0],
+];
+const songChords = [130.81, 98, 110, 87.31];
+
 function playSongPhrase() {
   if (!musicEnabled || !musicStarted) return;
   const context = getAudioContext();
   if (!context || context.state !== "running") return;
   const now = context.currentTime + 0.04;
-  const melody = [392, 440, 523.25, 659.25, 587.33, 523.25, 440, 392, 329.63, 392, 440, 523.25, 440, 392, 329.63, 293.66];
-  melody.forEach((frequency, index) => {
-    const at = now + index * 0.43;
-    softTone(frequency, at, 0.39, 0.012, "triangle", "music");
-    if (index % 4 === 0) softTone(frequency / 2, at, 1.15, 0.0025, "sine", "music");
+  const motif = songMotifs[musicPhraseIndex];
+  const octave = musicPhraseIndex % 4 === 2 ? 2 : 1;
+  const chord = songChords[Math.floor(musicPhraseIndex / 4) % songChords.length];
+  musicPhraseIndex = (musicPhraseIndex + 1) % songMotifs.length;
+  motif.forEach((degree, index) => {
+    const at = now + index * 0.48;
+    const frequency = songScale[degree] * octave;
+    softTone(frequency, at, 0.72, 0.0038, "sine", "music");
+    if (index % 4 === 0) {
+      softTone(chord, at, 1.8, 0.0007, "sine", "music");
+      softTone(chord * 1.5, at, 1.4, 0.00035, "sine", "music");
+    }
   });
 }
 
@@ -157,8 +178,9 @@ async function startSongAfterGesture() {
   try { await context.resume(); } catch { return; }
   if (!musicEnabled || context.state !== "running") return;
   musicStarted = true;
+  musicPhraseIndex = 0;
   playSongPhrase();
-  musicTimer = window.setInterval(playSongPhrase, 7000);
+  musicTimer = window.setInterval(playSongPhrase, 7900);
 }
 
 function setMusicEnabled(enabled) {
@@ -228,6 +250,32 @@ function playActionSound(activityId = "") {
     [330, 392, 294, 370, 330, 440].forEach((frequency, index) => softTone(frequency, now + index * 0.19, 0.14, 0.011, "triangle"));
   } else if (activityId === "reward") {
     [659.25, 783.99, 987.77].forEach((frequency, index) => softTone(frequency, now + index * 0.14, 0.32, 0.022, "sine"));
+  }
+}
+
+function playGameEffect(effectId) {
+  if (!effectsEnabled) return;
+  const context = getAudioContext();
+  if (!context || context.state !== "running") return;
+  const now = context.currentTime + 0.015;
+  if (effectId === "flip") {
+    softNoise(now, 0.07, 0.006, "highpass", 1800);
+    softTone(660, now, 0.09, 0.004, "sine");
+  } else if (effectId === "match" || effectId === "correct") {
+    [587.33, 783.99, 987.77].forEach((frequency, index) => softTone(frequency, now + index * 0.085, 0.2, 0.008, "sine"));
+  } else if (effectId === "miss") {
+    softTone(293.66, now, 0.16, 0.004, "sine");
+  } else if (effectId === "jump") {
+    softNoise(now, 0.12, 0.005, "lowpass", 900);
+    softTone(440, now, 0.13, 0.004, "sine");
+  } else if (effectId === "duck") {
+    softTone(392, now, 0.12, 0.0035, "sine");
+    softTone(329.63, now + 0.07, 0.14, 0.003, "sine");
+  } else if (effectId === "collect") {
+    [659.25, 880].forEach((frequency, index) => softTone(frequency, now + index * 0.075, 0.17, 0.007, "sine"));
+  } else if (effectId === "hit") {
+    softNoise(now, 0.1, 0.004, "lowpass", 450);
+    softTone(220, now, 0.12, 0.003, "sine");
   }
 }
 
@@ -588,6 +636,7 @@ function checkTextAbbreviation() {
     return;
   }
   textSelectedButton.textContent = textSelectedButton.dataset.abbr;
+  playGameEffect("correct");
   textSelectedButton.classList.add("is-shortened");
   textSelectedButton.disabled = true;
   textGameScore += 1;
@@ -602,6 +651,7 @@ function flipMemoryCard(index) {
   const button = $(`[data-card="${index}"]`);
   if (!button || button.classList.contains("flipped") || button.classList.contains("matched") || memoryOpen.length === 2) return;
   button.classList.add("flipped");
+  playGameEffect("flip");
   button.setAttribute("aria-label", memoryCards[index].text);
   memoryOpen.push({ index, pair: memoryCards[index].pair });
   if (memoryOpen.length < 2) return;
@@ -609,6 +659,7 @@ function flipMemoryCard(index) {
   $("#memory-moves").textContent = `${memoryMoves} intentos`;
   const [first, second] = memoryOpen;
   if (first.pair === second.pair) {
+    playGameEffect("match");
     memoryOpen.forEach(({ index: matchedIndex }) => $(`[data-card="${matchedIndex}"]`).classList.add("matched"));
     memoryOpen = [];
     memoryMatched += 1;
@@ -616,6 +667,7 @@ function flipMemoryCard(index) {
     if (memoryMatched === 8) finishMiniGame(8, "Has emparejado las ocho abreviaciones con sus palabras originales.", "¡Memori completado!");
     return;
   }
+  playGameEffect("miss");
   window.setTimeout(() => {
     memoryOpen.forEach(({ index: missed }) => {
       const missedCard = $(`[data-card="${missed}"]`);
@@ -787,8 +839,8 @@ function drawRunnerFrame(timestamp) {
     const objectHeight = object.type === "stone" ? 34 : 24;
     if (!object.hit && object.x < playerX + 38 && object.x + objectWidth > playerX && object.y < playerY + playerHeight && object.y + objectHeight > playerY) {
       object.hit = true;
-      if (object.type === "word") { object.collected = true; runnerScore += 1; addMinutes(1); updateRunnerHUD(); }
-      else { runnerLives = Math.max(0, runnerLives - 1); updateRunnerHUD(); if (runnerLives === 0) endRunner("¡Vaya carrera!"); }
+      if (object.type === "word") { object.collected = true; runnerScore += 1; playGameEffect("collect"); addMinutes(1); updateRunnerHUD(); }
+      else { runnerLives = Math.max(0, runnerLives - 1); playGameEffect("hit"); updateRunnerHUD(); if (runnerLives === 0) endRunner("¡Vaya carrera!"); }
     }
   });
   ctx.fillStyle = "#d98e98"; ctx.fillRect(playerX, playerY, 34, playerHeight);
@@ -823,8 +875,8 @@ function finishMiniGame(minutes, message, title) {
 function handleRunnerKeyDown(event) {
   if ($("#runner-game").hidden || !miniDialog.open) return;
   if (["ArrowUp", "ArrowDown", " "].includes(event.key)) event.preventDefault();
-  if (!event.repeat && (event.key === "ArrowUp" || event.key === " ") && runnerJump === 0) runnerJumpVelocity = 11;
-  if (event.key === "ArrowDown") runnerDuck = true;
+  if (!event.repeat && (event.key === "ArrowUp" || event.key === " ") && runnerJump === 0) { runnerJumpVelocity = 11; playGameEffect("jump"); }
+  if (event.key === "ArrowDown" && !runnerDuck) { runnerDuck = true; playGameEffect("duck"); }
 }
 
 function handleRunnerKeyUp(event) {
