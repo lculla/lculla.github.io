@@ -1,7 +1,4 @@
-Warning: truncated output (original token count: 20042)
-Total output lines: 631
-
-500&family=DM+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap');
 
 :root {
   color-scheme: light;
@@ -258,7 +255,9 @@ body.y2k-skin { min-height:100vh; padding:24px; color:var(--ink); background-col
 .mini-close { position:absolute; top:10px; right:12px; width:32px; height:32px; color:#47636a; background:#e9f9f4; border:1px solid #ccece3; border-radius:50%; font-size:21px; cursor:pointer; }
 .mini-modes { display:grid; gap:9px; }
 .mini-mode { padding:12px 14px; display:flex; justify-content:space-between; gap:10px; align-items:center; color:var(--ink); background:#fff; border:1px solid #b7dfe0; border-radius:12px; box-shadow:0 3px 0 #afd8d8; text-align:left; cursor:pointer; }
-.mini-mode:hover:not(:…42 tokens truncated…mini-mode:disabled { opacity:.48; cursor:default; }
+.mini-mode:hover:not(:disabled) { background:#edfff7; transform:translateY(-1px); }
+.mini-mode strong { font-size:13px; }.mini-mode span { color:#799099; font:400 9px/1.3 var(--mono); }
+.mini-mode:disabled { opacity:.48; cursor:default; }
 .mini-status { display:flex; justify-content:space-between; color:#65818a; font:400 10px/1.4 var(--mono); }
 .mini-prompt { min-height:58px; margin:23px 0 17px; display:grid; place-items:center; color:#244e5b; font-size:19px; font-weight:700; }
 .mini-answers { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
