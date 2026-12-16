@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css?v=audio-20261216" />
+    <link rel="stylesheet" href="style.css?v=mascota-20261216" />
   </head>
   <body class="y2k-skin">
     <div class="browser-window">
@@ -62,6 +62,7 @@
               <span class="pet-ears"><i></i><b></b></span>
               <span class="pet-body"><i class="pet-eye eye-left"></i><i class="pet-eye eye-right"></i><i class="pet-blush blush-left"></i><i class="pet-blush blush-right"></i><i class="pet-mouth"></i></span>
               <span class="pet-feet"><i></i><b></b></span>
+              <span class="pet-personal-accessory" aria-hidden="true"></span>
             </div>
             <div class="reveal-box" aria-hidden="true"><span></span><i></i></div>
             <div class="reveal-glint glint-a" aria-hidden="true">✦</div>
@@ -83,19 +84,21 @@
           <div class="howto-layout">
             <div class="howto-pet-panel">
               <div class="howto-pet-stage">
-                <div class="pet pet-idle pet-skin-rose" id="howto-pet" data-pet="rose" aria-label="Tu mascota">
+                <div class="pet pet-idle pet-skin-rose" id="howto-pet" data-pet="rose" data-accessory="none" aria-label="Tu mascota">
                   <span class="pet-tail" aria-hidden="true"></span><span class="pet-ears"><i></i><b></b></span>
                   <span class="pet-body"><i class="pet-eye eye-left"></i><i class="pet-eye eye-right"></i><i class="pet-blush blush-left"></i><i class="pet-blush blush-right"></i><i class="pet-mouth"></i></span>
-                  <span class="pet-feet"><i></i><b></b></span><span class="pet-accessory" aria-hidden="true"></span>
+                  <span class="pet-feet"><i></i><b></b></span><span class="pet-accessory" aria-hidden="true"></span><span class="pet-personal-accessory" aria-hidden="true"></span>
                 </div>
               </div>
               <strong id="howto-pet-name">Tu conejita</strong>
               <span>La mascota que elijas te acompañará durante toda la partida.</span>
+              <label class="pet-name-control" for="pet-name-input">NOMBRE DE TU MASCOTA<input id="pet-name-input" type="text" maxlength="16" placeholder="Ponle un nombre" autocomplete="off"></label>
+              <div class="accessory-control" aria-label="Elige un accesorio"><span>ACCESORIO</span><button type="button" id="accessory-prev" aria-label="Accesorio anterior">‹</button><strong id="accessory-name">Sin accesorio</strong><button type="button" id="accessory-next" aria-label="Siguiente accesorio">›</button></div>
               <div class="howto-happiness-preview"><span>FELICIDAD</span><strong>Sube con cada plan</strong><i><b></b></i></div>
             </div>
             <div class="howto-steps">
               <article class="howto-step"><span>01</span><div><h3>Empiezas con 44 minutos</h3><p>Es una estimación para seis meses basada en la media analizada.</p></div></article>
-              <article class="howto-step"><span>02</span><div><h3>Gana minutos jugando</h3><p>Prueba el memori, la carrera o reconstruye mensajes. Puedes volver a jugar para conseguir más.</p></div></article>
+              <article class="howto-step"><span>02</span><div><h3>Gana minutos jugando</h3><p>Prueba el memori, la carrera o encuentra las abreviaciones en un texto. Puedes volver a jugar para conseguir más.</p></div></article>
               <article class="howto-step"><span>03</span><div><h3>Elige cómo gastarlos</h3><p>Escuchar música, leer, pasear y otros planes consumen minutos y activan una escena de la mascota.</p></div></article>
               <article class="howto-step"><span>04</span><div><h3>Haz crecer su felicidad</h3><p>Cada plan suma felicidad. Combinar tres actividades distintas da un bonus; al llegar a 50 y 100 se desbloquean adornos.</p></div></article>
             </div>
@@ -135,10 +138,11 @@
                   <span class="pet-tail" aria-hidden="true"></span>
                   <span class="pet-ears"><i></i><b></b></span>
                   <span class="pet-body"><i class="pet-eye eye-left"></i><i class="pet-eye eye-right"></i><i class="pet-blush blush-left"></i><i class="pet-blush blush-right"></i><i class="pet-mouth"></i></span>
-                  <span class="pet-feet"><i></i><b></b></span>
+                  <span class="pet-feet"><i></i><b></b></span><span class="pet-personal-accessory" aria-hidden="true"></span>
                   <span class="pet-accessory" id="pet-accessory"></span>
                 </div>
                 <span class="pet-shadow"></span>
+                <span class="pet-name-tag" id="pet-name-tag">La conejita</span>
               </div>
               <div class="room-floor-label"><span>HABITACIÓN DE LA MASCOTA</span><span>PIXEL DAY · Nº 001</span></div>
             </div>
@@ -183,6 +187,16 @@
               <div class="order-controls"><button type="button" class="order-undo" id="order-undo">DESHACER</button><button type="button" class="order-check" id="order-check">COMPROBAR</button></div>
               <p class="order-feedback" id="order-feedback" aria-live="polite"></p>
             </div>
+            <div class="text-game" id="text-game" hidden>
+              <div class="text-hud"><span id="text-progress">0 / 13 abreviaciones</span><span>+6 min al completarlo</span></div>
+              <p class="text-instructions">Toca una palabra subrayada y escribe o elige la abreviación que usarías en WhatsApp.</p>
+              <p class="research-passage" id="research-passage" aria-label="Texto de investigación con palabras seleccionables"></p>
+              <div class="text-editor" id="text-editor" hidden>
+                <label for="text-answer">Abreviación de «<span id="text-selected-word"></span>»</label>
+                <div><input id="text-answer" list="abbreviation-options" maxlength="4" placeholder="Escribe o elige…" autocomplete="off"><datalist id="abbreviation-options"></datalist><button type="button" id="text-check">COMPROBAR</button></div>
+              </div>
+              <p class="text-feedback" id="text-feedback" aria-live="polite"></p>
+            </div>
             <div class="mini-result" id="mini-result" hidden></div>
             <button type="button" class="mini-again mini-return" id="mini-return" hidden>Volver a los minijuegos</button>
             <button type="button" class="mini-end-session" id="finish-game-from-menu" hidden>Terminar la tarde</button>
@@ -210,6 +224,6 @@
       </section>
     </main>
     </div>
-    <script src="game.js?v=audio-20261216"></script>
+    <script src="game.js?v=mascota-20261216"></script>
   </body>
 </html>
