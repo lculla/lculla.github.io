@@ -87,6 +87,78 @@ let orderPhrase = [];
 let orderTileOrder = [];
 let orderTimer = null;
 let orderFeedbackTimer = null;
+let audioContext = null;
+let musicTimer = null;
+let musicEnabled = false;
+let effectsEnabled = true;
+
+function getAudioContext() {
+  if (!audioContext) {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) return null;
+    audioContext = new Context();
+  }
+  if (audioContext.state === "suspended") audioContext.resume();
+  return audioContext;
+}
+
+function softTone(frequency, startAt, duration, volume, type = "sine") {
+  const context = getAudioContext();
+  if (!context) return;
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+  oscillator.type = type;
+  oscillator.frequency.value = frequency;
+  gain.gain.setValueAtTime(0.0001, startAt);
+  gain.gain.exponentialRampToValueAtTime(Math.max(volume, 0.0002), startAt + 0.16);
+  gain.gain.setValueAtTime(Math.max(volume, 0.0002), startAt + Math.max(0.18, duration - 0.55));
+  gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+  oscillator.connect(gain);
+  gain.connect(context.destination);
+  oscillator.start(startAt);
+  oscillator.stop(startAt + duration + 0.03);
+  oscillator.addEventListener("ended", () => { oscillator.disconnect(); gain.disconnect(); }, { once: true });
+}
+
+function playAmbientPhrase() {
+  if (!musicEnabled) return;
+  const context = getAudioContext();
+  if (!context) return;
+  const now = context.currentTime + 0.06;
+  [261.63, 329.63, 392].forEach((frequency, index) => softTone(frequency, now + index * 0.08, 4.8, 0.0065));
+}
+
+function setMusicEnabled(enabled) {
+  musicEnabled = enabled;
+  const button = $("#music-toggle");
+  button.setAttribute("aria-pressed", String(enabled));
+  button.setAttribute("aria-label", enabled ? "Desactivar música relajante" : "Activar música relajante");
+  button.title = enabled ? "Música relajante activada" : "Activar música relajante";
+  window.clearInterval(musicTimer);
+  musicTimer = null;
+  if (enabled) {
+    playAmbientPhrase();
+    musicTimer = window.setInterval(playAmbientPhrase, 5200);
+  }
+}
+
+function playActionSound(activityId = "") {
+  if (!effectsEnabled) return;
+  const context = getAudioContext();
+  if (!context) return;
+  const base = ({ nap: 523.25, water: 659.25, walk: 587.33, music: 783.99, dance: 698.46, read: 587.33, snack: 659.25, call: 523.25 })[activityId] || 659.25;
+  const now = context.currentTime + 0.015;
+  softTone(base, now, 0.42, 0.035, "sine");
+  softTone(base * 1.25, now + 0.075, 0.48, 0.022, "sine");
+}
+
+$("#music-toggle").addEventListener("click", () => setMusicEnabled(!musicEnabled));
+$("#sfx-toggle").addEventListener("click", (event) => {
+  effectsEnabled = !effectsEnabled;
+  event.currentTarget.setAttribute("aria-pressed", String(effectsEnabled));
+  event.currentTarget.setAttribute("aria-label", effectsEnabled ? "Desactivar efectos de sonido" : "Activar efectos de sonido");
+  event.currentTarget.title = effectsEnabled ? "Efectos de sonido activados" : "Efectos de sonido desactivados";
+});
 
 function renderPetChoices() {
   const parcel = (choice, index) => `<button type="button" class="parcel-choice${index === selectedPetIndex ? " is-selected" : ""}" data-pet-index="${index}" data-variant="${choice.id}" aria-label="Elegir caja: ${choice.name}" aria-pressed="${index === selectedPetIndex}"><span class="parcel"><span class="parcel-lid"></span><span class="parcel-box"><span class="parcel-ribbon"></span><span class="parcel-bow">✦</span></span></span></button>`;
@@ -254,6 +326,7 @@ function chooseActivity(id) {
   if (state.animating) return;
   const activity = activities.find((item) => item.id === id);
   if (!activity || state.remaining < activity.minutes) return;
+  playActionSound(activity.id);
   state.remaining -= activity.minutes;
   state.spent += activity.minutes;
   state.counts[id] += 1;
@@ -592,6 +665,7 @@ function showMiniResult(minutes, message, title = "¡Buen trabajo!", alreadyAwar
 }
 
 function finishMiniGame(minutes, message, title) {
+  if (minutes > 0) playActionSound("water");
   if (minutes) addMinutes(minutes);
   showMiniResult(minutes, message, title);
 }
