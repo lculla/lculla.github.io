@@ -645,7 +645,7 @@ body.is-playing .mini-game-button:active:not(:disabled) { transform:translateX(-
 .howto-intro { margin-bottom:13px;font-size:13px; }
 .howto-pet-panel { min-height:0;padding:9px;gap:4px; }
 .howto-pet-stage { width:112px;height:105px; }
-.howto-pet-stage .pet { transform:scale(.66); }
+.howto-pet-stage .pet { scale:.66;transform-origin:center bottom; }
 .howto-pet-panel>span { font-size:10px;line-height:1.3; }
 .pet-name-control { gap:3px;font-size:6px; }
 .pet-name-control input { height:25px;padding:4px 8px;font-size:10px; }
