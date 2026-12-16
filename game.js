@@ -12,7 +12,7 @@ const moodPoints = { music: 10, read: 8, dance: 15, nap: 12, walk: 10, call: 15,
 const miniModes = [
   { id: "memory", title: "Memori de abreviaciones", description: "Encuentra las parejas de abreviación y palabra original." },
   { id: "runner", title: "Corre por las abreviaciones", description: "Salta las piedras, agáchate bajo las nubes y recoge abreviaciones." },
-  { id: "order", title: "Ordena el mensaje", description: "Reconstruye mensajes breves con las piezas desordenadas." },
+  { id: "research", title: "Cazaabreviaciones", description: "Localiza las palabras subrayadas en el texto y cámbialas por su abreviación." },
 ];
 const orderPhrases = [
   ["q", "ganas", "de", "dormir"],
@@ -25,6 +25,12 @@ const petChoices = [
   { id: "rose", name: "La conejita", color: "rosa" },
   { id: "mint", name: "El gatito", color: "menta" },
   { id: "lilac", name: "El ratoncito", color: "lila" },
+];
+const petAccessories = [
+  { id: "none", label: "Sin accesorio", symbol: "" },
+  { id: "flower", label: "Flor", symbol: "✿" },
+  { id: "star", label: "Estrella", symbol: "✦" },
+  { id: "heart", label: "Corazón", symbol: "♥" },
 ];
 const activities = [
   { id: "music", name: "Escuchar música", minutes: 10, description: "Su canción favorita", icon: "♫", prop: "", motion: "music", message: "La habitación suena mejor.", reward: "Un ritmo pegadizo" },
@@ -78,6 +84,8 @@ let runnerDuck = false;
 let runnerJumpVelocity = 0;
 let runnerGameInterval = null;
 let selectedPetIndex = 0;
+let selectedAccessoryIndex = 0;
+let customPetName = "";
 let moodFeedbackTimer = null;
 let orderRound = 0;
 let orderScore = 0;
@@ -87,10 +95,14 @@ let orderPhrase = [];
 let orderTileOrder = [];
 let orderTimer = null;
 let orderFeedbackTimer = null;
+let textGameScore = 0;
+let textSelectedButton = null;
 let audioContext = null;
 let musicTimer = null;
-let musicEnabled = false;
+let musicEnabled = true;
+let musicStarted = false;
 let effectsEnabled = true;
+let activeMusicTones = [];
 
 function getAudioContext() {
   if (!audioContext) {
@@ -98,34 +110,55 @@ function getAudioContext() {
     if (!Context) return null;
     audioContext = new Context();
   }
-  if (audioContext.state === "suspended") audioContext.resume();
   return audioContext;
 }
 
-function softTone(frequency, startAt, duration, volume, type = "sine") {
+function softTone(frequency, startAt, duration, volume, type = "sine", channel = "effect") {
   const context = getAudioContext();
-  if (!context) return;
+  if (!context || context.state !== "running") return;
   const oscillator = context.createOscillator();
   const gain = context.createGain();
   oscillator.type = type;
   oscillator.frequency.value = frequency;
+  const peak = Math.max(volume, 0.0002);
+  const releaseAt = startAt + Math.max(0.025, duration - Math.min(0.1, duration * 0.35));
   gain.gain.setValueAtTime(0.0001, startAt);
-  gain.gain.exponentialRampToValueAtTime(Math.max(volume, 0.0002), startAt + 0.16);
-  gain.gain.setValueAtTime(Math.max(volume, 0.0002), startAt + Math.max(0.18, duration - 0.55));
+  gain.gain.exponentialRampToValueAtTime(peak, startAt + Math.min(0.07, duration * 0.3));
+  gain.gain.setValueAtTime(peak, releaseAt);
   gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
   oscillator.connect(gain);
   gain.connect(context.destination);
   oscillator.start(startAt);
   oscillator.stop(startAt + duration + 0.03);
-  oscillator.addEventListener("ended", () => { oscillator.disconnect(); gain.disconnect(); }, { once: true });
+  if (channel === "music") activeMusicTones.push({ oscillator, gain });
+  oscillator.addEventListener("ended", () => {
+    oscillator.disconnect(); gain.disconnect();
+    activeMusicTones = activeMusicTones.filter((tone) => tone.oscillator !== oscillator);
+  }, { once: true });
 }
 
-function playAmbientPhrase() {
-  if (!musicEnabled) return;
+function playSongPhrase() {
+  if (!musicEnabled || !musicStarted) return;
+  const context = getAudioContext();
+  if (!context || context.state !== "running") return;
+  const now = context.currentTime + 0.04;
+  const melody = [392, 440, 523.25, 659.25, 587.33, 523.25, 440, 392, 329.63, 392, 440, 523.25, 440, 392, 329.63, 293.66];
+  melody.forEach((frequency, index) => {
+    const at = now + index * 0.43;
+    softTone(frequency, at, 0.39, 0.012, "triangle", "music");
+    if (index % 4 === 0) softTone(frequency / 2, at, 1.15, 0.0025, "sine", "music");
+  });
+}
+
+async function startSongAfterGesture() {
+  if (!musicEnabled || musicStarted) return;
   const context = getAudioContext();
   if (!context) return;
-  const now = context.currentTime + 0.06;
-  [261.63, 329.63, 392].forEach((frequency, index) => softTone(frequency, now + index * 0.08, 4.8, 0.0065));
+  try { await context.resume(); } catch { return; }
+  if (!musicEnabled || context.state !== "running") return;
+  musicStarted = true;
+  playSongPhrase();
+  musicTimer = window.setInterval(playSongPhrase, 7000);
 }
 
 function setMusicEnabled(enabled) {
@@ -134,24 +167,74 @@ function setMusicEnabled(enabled) {
   button.setAttribute("aria-pressed", String(enabled));
   button.setAttribute("aria-label", enabled ? "Desactivar música relajante" : "Activar música relajante");
   button.title = enabled ? "Música relajante activada" : "Activar música relajante";
-  window.clearInterval(musicTimer);
-  musicTimer = null;
-  if (enabled) {
-    playAmbientPhrase();
-    musicTimer = window.setInterval(playAmbientPhrase, 5200);
+  if (enabled) startSongAfterGesture();
+  else {
+    window.clearInterval(musicTimer);
+    musicTimer = null;
+    musicStarted = false;
+    const context = getAudioContext();
+    if (context?.state === "running") {
+      const now = context.currentTime;
+      activeMusicTones.forEach(({ oscillator, gain }) => {
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setTargetAtTime(0.0001, now, 0.035);
+        try { oscillator.stop(now + 0.18); } catch { /* el tono ya estaba terminando */ }
+      });
+      activeMusicTones = [];
+    }
   }
+}
+
+function softNoise(startAt, duration, volume, filterType, cutoff) {
+  const context = getAudioContext();
+  if (!context || context.state !== "running") return;
+  const length = Math.ceil(context.sampleRate * duration);
+  const buffer = context.createBuffer(1, length, context.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+  const source = context.createBufferSource();
+  const filter = context.createBiquadFilter();
+  const gain = context.createGain();
+  source.buffer = buffer;
+  filter.type = filterType;
+  filter.frequency.value = cutoff;
+  gain.gain.setValueAtTime(volume, startAt);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+  source.connect(filter); filter.connect(gain); gain.connect(context.destination);
+  source.start(startAt); source.stop(startAt + duration + 0.02);
+  source.addEventListener("ended", () => { source.disconnect(); filter.disconnect(); gain.disconnect(); }, { once: true });
 }
 
 function playActionSound(activityId = "") {
   if (!effectsEnabled) return;
   const context = getAudioContext();
-  if (!context) return;
-  const base = ({ nap: 523.25, water: 659.25, walk: 587.33, music: 783.99, dance: 698.46, read: 587.33, snack: 659.25, call: 523.25 })[activityId] || 659.25;
-  const now = context.currentTime + 0.015;
-  softTone(base, now, 0.42, 0.035, "sine");
-  softTone(base * 1.25, now + 0.075, 0.48, 0.022, "sine");
+  if (!context || context.state !== "running") return;
+  const now = context.currentTime + 0.02;
+  if (activityId === "snack") {
+    [0, 0.2, 0.42].forEach((delay, index) => { softNoise(now + delay, 0.11, 0.018, "lowpass", 700); softTone(index % 2 ? 145 : 190, now + delay, 0.13, 0.014); });
+  } else if (activityId === "nap") {
+    [0, 0.48].forEach((delay, index) => softTone(index ? 112 : 145, now + delay, 0.42, 0.025, "triangle"));
+  } else if (activityId === "dance" || activityId === "music") {
+    [523.25, 659.25, 783.99, 659.25, 880].forEach((frequency, index) => softTone(frequency, now + index * 0.16, 0.21, 0.019, "triangle"));
+  } else if (activityId === "read") {
+    softNoise(now, 0.24, 0.016, "highpass", 1200);
+    softNoise(now + 0.32, 0.2, 0.013, "highpass", 1500);
+  } else if (activityId === "water") {
+    softNoise(now, 0.42, 0.012, "highpass", 850);
+    [784, 988, 1174].forEach((frequency, index) => softTone(frequency, now + index * 0.16, 0.25, 0.009));
+  } else if (activityId === "walk") {
+    [1568, 1975, 1760, 2349].forEach((frequency, index) => softTone(frequency, now + index * 0.2, 0.18, 0.014, "sine"));
+  } else if (activityId === "call") {
+    [330, 392, 294, 370, 330, 440].forEach((frequency, index) => softTone(frequency, now + index * 0.19, 0.14, 0.011, "triangle"));
+  } else if (activityId === "reward") {
+    [659.25, 783.99, 987.77].forEach((frequency, index) => softTone(frequency, now + index * 0.14, 0.32, 0.022, "sine"));
+  }
 }
 
+$("#music-toggle").setAttribute("aria-pressed", "true");
+$("#music-toggle").setAttribute("aria-label", "Desactivar música relajante");
+$("#music-toggle").title = "Música relajante activada";
+document.addEventListener("pointerdown", () => startSongAfterGesture(), { once: true, capture: true });
 $("#music-toggle").addEventListener("click", () => setMusicEnabled(!musicEnabled));
 $("#sfx-toggle").addEventListener("click", (event) => {
   effectsEnabled = !effectsEnabled;
@@ -176,16 +259,36 @@ function setPetChoice(index) {
     const position = (buttonIndex - selectedPetIndex + petChoices.length) % petChoices.length;
     button.dataset.position = position === 0 ? "center" : position === 1 ? "right" : "left";
   });
-  pet.setAttribute("aria-label", selected.name);
+  pet.setAttribute("aria-label", customPetName.trim() || selected.name);
   const revealPet = $("#reveal-pet");
   revealPet.dataset.pet = selected.id;
   revealPet.className = `pet pet-reveal pet-skin-${selected.id}`;
-  revealPet.setAttribute("aria-label", selected.name);
+  revealPet.setAttribute("aria-label", customPetName.trim() || selected.name);
   const howtoPet = $("#howto-pet");
   howtoPet.dataset.pet = selected.id;
   howtoPet.className = `pet pet-idle pet-skin-${selected.id}`;
-  howtoPet.setAttribute("aria-label", selected.name);
-  $("#howto-pet-name").textContent = selected.name;
+  howtoPet.setAttribute("aria-label", customPetName.trim() || selected.name);
+  updatePetPersonalization();
+}
+
+function updatePetPersonalization() {
+  const selectedPet = petChoices[selectedPetIndex];
+  const accessory = petAccessories[selectedAccessoryIndex];
+  const name = customPetName.trim() || selectedPet.name;
+  $("#howto-pet-name").textContent = name;
+  $("#pet-name-tag").textContent = name;
+  $("#accessory-name").textContent = accessory.label;
+  [pet, $("#reveal-pet"), $("#howto-pet")].forEach((character) => {
+    character.dataset.accessory = accessory.id;
+    character.setAttribute("aria-label", name);
+    const decoration = character.querySelector(".pet-personal-accessory");
+    if (decoration) decoration.textContent = accessory.symbol;
+  });
+}
+
+function changeAccessory(step) {
+  selectedAccessoryIndex = (selectedAccessoryIndex + step + petAccessories.length) % petAccessories.length;
+  updatePetPersonalization();
 }
 
 function showScreen(name) {
@@ -346,7 +449,7 @@ function chooseActivity(id) {
   const motionClasses = ["pet-dance", "pet-bounce", "pet-sleep", "pet-read", "pet-play", "pet-music", "pet-eat", "pet-walk", "pet-call", "pet-water"];
   pet.classList.remove(...motionClasses);
   pet.classList.add("pet-action", `pet-${activity.motion}`);
-  pet.setAttribute("aria-label", `La mascota: ${activity.name.toLowerCase()}`);
+  pet.setAttribute("aria-label", `${customPetName.trim() || petChoices[selectedPetIndex].name}: ${activity.name.toLowerCase()}`);
   petAccessory.textContent = activity.prop;
   room.classList.remove("action-nap", "action-walk", "action-water");
   if (["nap", "walk", "water"].includes(activity.id)) room.classList.add(`action-${activity.id}`);
@@ -400,6 +503,7 @@ function stopRunner() {
 function closeMiniGame() {
   stopRunner();
   stopOrderGame();
+  $("#text-game").hidden = true;
   if (miniDialog.open) miniDialog.close();
 }
 
@@ -409,6 +513,7 @@ function showMiniMenu() {
   $("#memory-board").hidden = true;
   $("#runner-game").hidden = true;
   $("#order-game").hidden = true;
+  $("#text-game").hidden = true;
   $("#mini-result").hidden = true;
   $("#mini-return").hidden = true;
   $("#finish-game-from-menu").hidden = false;
@@ -432,9 +537,13 @@ function startMiniGame(modeId) {
   $("#mini-result").hidden = true;
   $("#mini-return").hidden = false;
   $("#finish-game-from-menu").hidden = true;
+  $("#memory-board").hidden = true;
+  $("#runner-game").hidden = true;
+  $("#order-game").hidden = true;
+  $("#text-game").hidden = true;
   if (modeId === "memory") startMemoryGame();
   if (modeId === "runner") startRunnerGame();
-  if (modeId === "order") startOrderGame();
+  if (modeId === "research") startTextGame();
 }
 
 function startMemoryGame() {
@@ -447,6 +556,46 @@ function startMemoryGame() {
   board.innerHTML = `<div class="memory-score"><span id="memory-pairs">0 / 8 parejas</span><span id="memory-moves">0 intentos</span></div><div class="memory-grid">${memoryCards.map((card, index) => `<button class="memory-card" type="button" data-card="${index}" aria-label="Carta oculta"><span class="memory-back">✦</span><span class="memory-front">${card.text}</span></button>`).join("")}</div>`;
   board.hidden = false;
   board.querySelectorAll("[data-card]").forEach((button) => button.addEventListener("click", () => flipMemoryCard(Number(button.dataset.card))));
+}
+
+function startTextGame() {
+  textGameScore = 0;
+  textSelectedButton = null;
+  const phrase = $("#research-passage");
+  phrase.innerHTML = `En una conversación cotidiana, <button class="shortenable-word" type="button" data-abbr="q" data-original="que">que</button> cada palabra parezca pequeña no significa que no importe. Cuando <button class="shortenable-word" type="button" data-abbr="m" data-original="me">me</button> cuentas algo, <button class="shortenable-word" type="button" data-abbr="t" data-original="te">te</button> leo con atención; si respondo <button class="shortenable-word" type="button" data-abbr="xq" data-original="porque">porque</button> <button class="shortenable-word" type="button" data-abbr="tb" data-original="también">también</button> tengo algo que decir, las frases se enlazan. A veces escribimos <button class="shortenable-word" type="button" data-abbr="x" data-original="por">por</button> costumbre; otras, <button class="shortenable-word" type="button" data-abbr="ns" data-original="no sé">no sé</button> cómo resumir lo que pensamos. <button class="shortenable-word" type="button" data-abbr="esq" data-original="es que">Es que</button> las abreviaciones aparecen <button class="shortenable-word" type="button" data-abbr="n" data-original="en">en</button> mensajes breves y dejan pistas sobre la forma <button class="shortenable-word" type="button" data-abbr="d" data-original="de">de</button> comunicarnos. ¿<button class="shortenable-word" type="button" data-abbr="qn" data-original="quién">Quién</button> abrevia, cuándo y con qué intención? Esa es la pregunta que guía esta investigación. Las formas estudiadas, <button class="shortenable-word" type="button" data-abbr="vd" data-original="verdad">verdad</button>, se comparan con su expresión completa <button class="shortenable-word" type="button" data-abbr="xra" data-original="para">para</button> observar cuántas letras se ahorran.`;
+  const suggestions = $("#abbreviation-options");
+  suggestions.innerHTML = abbreviations.map(({ short, long }) => `<option value="${short}" label="${short} · ${long}"></option>`).join("");
+  $("#text-progress").textContent = "0 / 13 abreviaciones";
+  $("#text-feedback").textContent = "";
+  $("#text-editor").hidden = true;
+  $("#text-answer").value = "";
+  $("#text-game").hidden = false;
+  phrase.querySelectorAll("[data-abbr]").forEach((button) => button.addEventListener("click", () => {
+    textSelectedButton = button;
+    $("#text-selected-word").textContent = button.dataset.original;
+    $("#text-answer").value = "";
+    $("#text-feedback").textContent = "";
+    $("#text-editor").hidden = false;
+    $("#text-answer").focus();
+  }));
+}
+
+function checkTextAbbreviation() {
+  if (!textSelectedButton) return;
+  const answer = $("#text-answer").value.trim().toLowerCase();
+  if (answer !== textSelectedButton.dataset.abbr) {
+    $("#text-feedback").textContent = "Prueba otra forma del inventario de abreviaciones.";
+    return;
+  }
+  textSelectedButton.textContent = textSelectedButton.dataset.abbr;
+  textSelectedButton.classList.add("is-shortened");
+  textSelectedButton.disabled = true;
+  textGameScore += 1;
+  $("#text-progress").textContent = `${textGameScore} / 13 abreviaciones`;
+  $("#text-feedback").textContent = "¡Bien! Has encontrado una forma abreviada.";
+  $("#text-editor").hidden = true;
+  textSelectedButton = null;
+  if (textGameScore === 13) finishMiniGame(6, "Has identificado las trece abreviaciones del texto.", "¡Texto descifrado!");
 }
 
 function flipMemoryCard(index) {
@@ -659,13 +808,14 @@ function showMiniResult(minutes, message, title = "¡Buen trabajo!", alreadyAwar
   $("#memory-board").hidden = true;
   $("#runner-game").hidden = true;
   $("#order-game").hidden = true;
+  $("#text-game").hidden = true;
   $("#mini-result").innerHTML = `<strong>${title}</strong><span>${message}</span>${alreadyAwarded ? "" : `<span>${minutes ? `Has ganado ${minutes} ${minutes === 1 ? "minuto" : "minutos"}.` : "Sigue jugando para conseguir minutos."}</span>`}`;
   $("#mini-result").hidden = false;
   $("#mini-return").hidden = false;
 }
 
 function finishMiniGame(minutes, message, title) {
-  if (minutes > 0) playActionSound("water");
+  if (minutes > 0) playActionSound("reward");
   if (minutes) addMinutes(minutes);
   showMiniResult(minutes, message, title);
 }
@@ -690,6 +840,9 @@ $("#start-button").addEventListener("click", () => {
 });
 $("#pet-prev").addEventListener("click", () => setPetChoice(selectedPetIndex - 1));
 $("#pet-next").addEventListener("click", () => setPetChoice(selectedPetIndex + 1));
+$("#pet-name-input").addEventListener("input", (event) => { customPetName = event.currentTarget.value.slice(0, 16); updatePetPersonalization(); });
+$("#accessory-prev").addEventListener("click", () => changeAccessory(-1));
+$("#accessory-next").addEventListener("click", () => changeAccessory(1));
 $("#enter-button").addEventListener("click", () => showScreen("howto"));
 $("#howto-enter").addEventListener("click", () => { resetGame(); showScreen("game"); });
 $("#play-again-button").addEventListener("click", returnToStart);
@@ -700,6 +853,8 @@ $("#close-minigame").addEventListener("click", closeMiniGame);
 $("#mini-return").addEventListener("click", showMiniMenu);
 $("#order-undo").addEventListener("click", undoOrderMessage);
 $("#order-check").addEventListener("click", checkOrderMessage);
+$("#text-check").addEventListener("click", checkTextAbbreviation);
+$("#text-answer").addEventListener("keydown", (event) => { if (event.key === "Enter") checkTextAbbreviation(); });
 $("#finish-game-from-menu").addEventListener("click", () => { closeMiniGame(); finishGame(); });
 miniDialog.addEventListener("click", (event) => { if (event.target === miniDialog) closeMiniGame(); });
 document.addEventListener("keydown", handleRunnerKeyDown);
