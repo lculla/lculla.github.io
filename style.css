@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 20042)
+Total output lines: 631
+
 500&family=DM+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap');
 
 :root {
@@ -255,9 +258,7 @@ body.y2k-skin { min-height:100vh; padding:24px; color:var(--ink); background-col
 .mini-close { position:absolute; top:10px; right:12px; width:32px; height:32px; color:#47636a; background:#e9f9f4; border:1px solid #ccece3; border-radius:50%; font-size:21px; cursor:pointer; }
 .mini-modes { display:grid; gap:9px; }
 .mini-mode { padding:12px 14px; display:flex; justify-content:space-between; gap:10px; align-items:center; color:var(--ink); background:#fff; border:1px solid #b7dfe0; border-radius:12px; box-shadow:0 3px 0 #afd8d8; text-align:left; cursor:pointer; }
-.mini-mode:hover:not(:disabled) { background:#edfff7; transform:translateY(-1px); }
-.mini-mode strong { font-size:13px; }.mini-mode span { color:#799099; font:400 9px/1.3 var(--mono); }
-.mini-mode:disabled { opacity:.48; cursor:default; }
+.mini-mode:hover:not(:…42 tokens truncated…mini-mode:disabled { opacity:.48; cursor:default; }
 .mini-status { display:flex; justify-content:space-between; color:#65818a; font:400 10px/1.4 var(--mono); }
 .mini-prompt { min-height:58px; margin:23px 0 17px; display:grid; place-items:center; color:#244e5b; font-size:19px; font-weight:700; }
 .mini-answers { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
@@ -271,6 +272,66 @@ body.y2k-skin { min-height:100vh; padding:24px; color:var(--ink); background-col
 .recap-leftover#recap-mood { margin-top:9px; color:#84677e; font:400 9px/1.5 var(--mono); }
 @media(max-width:740px) { body.is-playing .time-card { width:245px; padding:8px 11px; } .mood-row { margin-top:6px; } .mission-note { font-size:7px; } .mini-card { padding:24px 18px; } .mini-mode { align-items:flex-start; flex-direction:column; gap:3px; } }
 .browser-window .pet { filter:drop-shadow(0 8px 0 #7dc8bd80); } .browser-window .screen-footer { opacity:.78; }
+
+/* A short guide makes the time-to-happiness loop clear before play. */
+.screen-howto { display:flex;justify-content:center;align-items:center;padding:24px;background:radial-gradient(ellipse at 50% 35%,#f4fff9,#e4f7ff 58%,#f6ebff); }
+.howto-card { width:min(100%,980px);padding:30px 34px 26px;text-align:center;animation:appear .45s ease both; }
+.browser-window .howto-card h2 { margin:18px 0 8px;color:#193b46;font:400 clamp(25px,4vw,36px)/1.2 'Lilita One','Trebuchet MS',sans-serif; }
+.howto-intro { max-width:650px;margin:0 auto 20px;color:#53727d;font-size:15px;line-height:1.55; }
+.howto-layout { display:grid;grid-template-columns:minmax(205px,.68fr) minmax(0,1.5fr);gap:15px;text-align:left; }
+.howto-pet-panel { min-height:318px;padding:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(145deg,#e9fff7,#e6f8ff);border:2px solid #fff;border-radius:22px;box-shadow:0 5px 0 #9dcfd0; }
+.howto-pet-stage { width:150px;height:165px;display:grid;place-items:center; }
+.howto-pet-stage .pet { transform:scale(.92); }
+.howto-pet-panel>strong { color:#284e5b;font-size:14px; }
+.howto-pet-panel>span { max-width:205px;color:#718993;font-size:11px;line-height:1.4;text-align:center; }
+.howto-happiness-preview { width:100%;margin-top:5px;padding:8px 9px;display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;background:#fffef3;border:1px solid #d5efdc;border-radius:13px;color:#375d65;font:700 8px/1.2 var(--mono); }
+.howto-happiness-preview strong { color:#388e78;font-size:8px; }
+.howto-happiness-preview i { grid-column:1 / -1;height:7px;overflow:hidden;background:#d9e7e2;border-radius:99px; }
+.howto-happiness-preview i b { display:block;width:12%;height:100%;background:var(--lime);border-radius:99px; }
+.howto-steps { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+.howto-step { min-height:148px;padding:14px 13px;display:flex;gap:11px;align-items:flex-start;background:#fffef3;border:2px solid #fff;border-radius:18px;box-shadow:0 4px 0 #b6dadd; }
+.howto-step:nth-child(2) { background:#f0fff2; }.howto-step:nth-child(3) { background:#fff1f7; }.howto-step:nth-child(4) { background:#f3efff; }
+.howto-step>span { flex:0 0 28px;width:28px;height:28px;display:grid;place-items:center;color:#fff;background:#38addb;border-radius:10px;font:700 9px/1 var(--mono); }
+.howto-step h3 { margin:1px 0 6px;color:#244b57;font-size:13px;line-height:1.3; }
+.howto-step p { margin:0;color:#68818a;font-size:11px;line-height:1.45; }
+.howto-note { margin:14px 0 13px;padding:9px 13px;color:#59767e;background:#e8fffb;border:1px solid #c8ece3;border-radius:13px;font-size:11px;line-height:1.4; }
+.howto-enter { min-width:250px; }
+
+/* Happiness is a visible reward loop, not a timer or penalty. */
+body.is-playing .happiness-pill { grid-template-rows:auto 7px auto;row-gap:3px; }
+.mood-state-row { min-width:0;display:flex;justify-content:space-between;align-items:center;gap:5px;color:#69858c;font:600 6px/1.15 var(--mono);white-space:nowrap; }
+.mood-state-row>span { min-width:0;overflow:hidden;text-overflow:ellipsis; }
+#mood-feedback { color:#248c6d;text-align:right;opacity:0; }
+#mood-feedback.is-active { animation:mood-feedback-pop 1.7s ease both; }
+@keyframes mood-feedback-pop { 0%{opacity:0;transform:translateY(3px) scale(.9)} 15%,72%{opacity:1;transform:translateY(0) scale(1)} 100%{opacity:0;transform:translateY(-2px)} }
+
+/* Third replayable mini-game: arrange an abbreviated message. */
+.order-game { max-width:570px;margin:10px auto 0;padding:13px;background:#f1fffa;border:1px solid #c8ece3;border-radius:17px; }
+.order-hud { margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;color:#4b7580;font:700 9px/1.3 var(--mono); }
+.order-instructions { margin:0 0 10px;color:#66818a;font-size:12px;line-height:1.4; }
+.order-answer { min-height:52px;padding:8px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;background:#fff;border:2px dashed #9edbd2;border-radius:13px; }
+.order-placeholder { color:#8ca1a5;font:400 9px/1.4 var(--mono); }
+.order-tiles { min-height:48px;margin:10px 0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px; }
+.order-word { min-height:36px;padding:7px 12px;color:#244d59;background:#fff;border:1px solid #b9dfe0;border-radius:12px;box-shadow:0 3px 0 #abd5d4;font-weight:700;cursor:pointer; }
+.order-word:hover:not(:disabled) { transform:translateY(-1px);background:#effff4; }
+.order-word:disabled { opacity:.38;cursor:default;box-shadow:none; }
+.order-controls { display:flex;justify-content:center;gap:9px; }
+.order-undo,.order-check { min-height:34px;padding:7px 13px;border:0;border-radius:999px;font:700 8px/1.2 var(--mono);cursor:pointer; }
+.order-undo { color:#58727b;background:#e4f3f1; }.order-check { color:#284851;background:var(--lime);box-shadow:0 3px 0 #88ad42; }
+.order-feedback { min-height:17px;margin:8px 0 0;color:#32846d;font:600 9px/1.4 var(--mono); }
+@media(max-width:740px) {
+  .screen-howto { padding:18px 13px 50px;overflow-y:auto;align-items:flex-start; }
+  .howto-card { padding:22px 4px 20px; }
+  .howto-layout { grid-template-columns:1fr; }
+  .howto-pet-panel { min-height:230px; }
+  .howto-pet-stage { height:130px; }
+  .howto-steps { grid-template-columns:1fr 1fr; }
+  .howto-step { min-height:155px;padding:11px 9px;gap:7px; }
+  .howto-step>span { flex-basis:24px;width:24px;height:24px; }
+  .howto-step h3 { font-size:11px; }.howto-step p { font-size:10px; }
+  .order-word { min-height:34px;padding:6px 9px;font-size:12px; }
+}
+@media(max-width:390px) { .howto-steps { grid-template-columns:1fr; }.howto-step { min-height:auto; } }
 @media (max-width:640px) { body.y2k-skin { padding:8px; } .browser-window { border-radius:14px; } .browser-topbar { height:46px;padding:0 12px; } .browser-toolbar { height:36px;padding:0 10px; } .brand-caption { display:none; } }
 @media (prefers-reduced-motion:reduce) { .browser-window *, .browser-window *::before, .browser-window *::after { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; } }
 
