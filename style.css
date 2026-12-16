@@ -460,6 +460,12 @@ body.is-playing .room.action-water .plant-pot.is-growing b { animation:sprout-up
 .data-intro-card h1 { max-width:650px;margin:17px 0 26px;color:#193b46;font:400 clamp(30px,5vw,54px)/.98 'Lilita One','Trebuchet MS',sans-serif;letter-spacing:-.02em; }
 .intro-chat { display:flex;flex-direction:column;gap:12px;max-width:680px; }
 .intro-bubble { width:fit-content;max-width:min(86%,550px);position:relative;margin:0;padding:14px 18px 14px 35px;border:2px solid #fff;border-radius:20px;box-shadow:0 4px 0 #8ebfc6,0 10px 24px rgba(49,109,128,.12);color:#193b46;font:500 clamp(13px,1.8vw,16px)/1.45 'Trebuchet MS',Arial,sans-serif;opacity:0;transform:translateY(14px) scale(.97);animation:message-arrive .5s cubic-bezier(.2,.8,.2,1) forwards; }
+.intro-chat { gap:8px; }
+.intro-bubble { max-width:min(78%,520px);padding:9px 13px 9px 30px;border-radius:16px;font-size:clamp(12px,1.5vw,14px);line-height:1.35; }
+.bubble-dot { left:12px;top:15px;width:7px;height:7px; }
+.audio-toggle { min-width:34px;height:30px;padding:0 9px;border:1px solid #b7dfe0;border-radius:999px;background:#f8fffc;color:#276b78;font:700 12px/1 'DM Mono',monospace;cursor:pointer;transition:background .18s ease,transform .18s ease; }
+.audio-toggle:hover { transform:translateY(-1px);background:#e5fff7; }
+.audio-toggle[aria-pressed="true"] { background:#dfff87;border-color:#fff;box-shadow:0 2px 0 #93be50; }
 .intro-bubble strong { font-weight:900;color:#178eae; }
 .bubble-one { align-self:flex-start;background:linear-gradient(145deg,#fff,#eafff8);animation-delay:.45s; }
 .bubble-two { align-self:flex-end;background:linear-gradient(145deg,#e1faff,#b9f1e0);animation-delay:1.55s; }
@@ -495,14 +501,14 @@ body.is-playing .room.action-water .plant-pot.is-growing b { animation:sprout-up
 .room.is-animating .thought-bubble { display:none; }
 @media (max-width:740px) {
   .data-intro-card { width:calc(100% - 34px);padding:42px 12px 100px; }
-  .intro-bubble { max-width:92%;padding:12px 14px 12px 30px; }
+  .intro-bubble { max-width:92%;padding:9px 12px 9px 28px;font-size:13px; }
   .intro-next { width:54px;height:54px;right:20px;bottom:48px; }
   body.is-playing .window { left:30%;top:10%;width:18%;height:24%; }
   body.is-playing .room.action-walk .window .pet-stage { top:50%;transform:translate(-50%,-50%) scale(.45); }
 }
 @media (max-width:420px) {
   .data-intro-card h1 { max-width:330px;font-size:36px; }
-  .intro-bubble { max-width:100%;font-size:13px; }
+  .intro-bubble { max-width:100%;font-size:12px; }
   body.is-playing .window { left:30%;width:18%;height:23%; }
   body.is-playing .room.action-walk .window .pet-stage { transform:translate(-50%,-50%) scale(.4); }
 }
