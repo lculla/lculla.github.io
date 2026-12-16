@@ -28,7 +28,7 @@
           <p class="intro-footnote">Proyección basada en 1.286 días analizados; no corresponde a un año observado.</p>
         </div>
         <button class="intro-next" id="intro-next" type="button" aria-label="Continuar al inicio del juego">↓</button>
-        <div class="screen-footer"><span>LITTLE TIME</span><span>01 / 04</span></div>
+        <div class="screen-footer"><span>LITTLE TIME</span><span>01 / 06</span></div>
       </section>
 
       <section class="screen screen-start" id="screen-start" aria-labelledby="game-title" hidden>
@@ -49,7 +49,7 @@
           </button>
           <p class="micro-copy">Usa las flechas para elegir una caja</p>
         </div>
-        <div class="screen-footer"><span>LITTLE TIME</span><span>02 / 04</span></div>
+        <div class="screen-footer"><span>LITTLE TIME</span><span>02 / 06</span></div>
       </section>
 
       <section class="screen screen-reveal" id="screen-reveal" aria-labelledby="reveal-title" hidden>
@@ -70,9 +70,40 @@
           <h2 id="reveal-title">¡Tienes tiempo!</h2>
           <p class="reveal-copy">Según el promedio de las conversaciones analizadas de Lucía, sus abreviaciones podrían ahorrarle aproximadamente 44 minutos en seis meses.</p>
           <p class="time-note"><strong>44 MINUTOS</strong> · ESTIMACIÓN DE SEIS MESES<br>¡Vamos a descubrir qué puedes hacer!</p>
-          <button class="button button-primary" id="enter-button" type="button"><span>EMPEZAR</span><span aria-hidden="true">→</span></button>
+          <button class="button button-primary" id="enter-button" type="button"><span>DESCUBRIR CÓMO SE JUEGA</span><span aria-hidden="true">→</span></button>
         </div>
-        <div class="screen-footer"><span>LITTLE TIME</span><span>03 / 04</span></div>
+        <div class="screen-footer"><span>LITTLE TIME</span><span>03 / 06</span></div>
+      </section>
+
+      <section class="screen screen-howto" id="screen-howto" aria-labelledby="howto-title" hidden>
+        <div class="howto-card">
+          <div class="eyebrow"><span class="pixel-dot"></span> ANTES DE ENTRAR EN LA HABITACIÓN</div>
+          <h2 id="howto-title">El tiempo se gana y se disfruta</h2>
+          <p class="howto-intro">Tu mascota tiene una tarde por delante. Tú decides cómo conseguir minutos y qué hacer con ellos.</p>
+          <div class="howto-layout">
+            <div class="howto-pet-panel">
+              <div class="howto-pet-stage">
+                <div class="pet pet-idle pet-skin-rose" id="howto-pet" data-pet="rose" aria-label="Tu mascota">
+                  <span class="pet-tail" aria-hidden="true"></span><span class="pet-ears"><i></i><b></b></span>
+                  <span class="pet-body"><i class="pet-eye eye-left"></i><i class="pet-eye eye-right"></i><i class="pet-blush blush-left"></i><i class="pet-blush blush-right"></i><i class="pet-mouth"></i></span>
+                  <span class="pet-feet"><i></i><b></b></span><span class="pet-accessory" aria-hidden="true"></span>
+                </div>
+              </div>
+              <strong id="howto-pet-name">Tu conejita</strong>
+              <span>La mascota que elijas te acompañará durante toda la partida.</span>
+              <div class="howto-happiness-preview"><span>FELICIDAD</span><strong>Sube con cada plan</strong><i><b></b></i></div>
+            </div>
+            <div class="howto-steps">
+              <article class="howto-step"><span>01</span><div><h3>Empiezas con 44 minutos</h3><p>Es una estimación para seis meses basada en la media analizada.</p></div></article>
+              <article class="howto-step"><span>02</span><div><h3>Gana minutos jugando</h3><p>Prueba el memori, la carrera o reconstruye mensajes. Puedes volver a jugar para conseguir más.</p></div></article>
+              <article class="howto-step"><span>03</span><div><h3>Elige cómo gastarlos</h3><p>Escuchar música, leer, pasear y otros planes consumen minutos y activan una escena de la mascota.</p></div></article>
+              <article class="howto-step"><span>04</span><div><h3>Haz crecer su felicidad</h3><p>Cada plan suma felicidad. Combinar tres actividades distintas da un bonus; al llegar a 50 y 100 se desbloquean adornos.</p></div></article>
+            </div>
+          </div>
+          <p class="howto-note">La felicidad es progreso y recompensa: no baja con el tiempo ni hay penalización por dejar de jugar.</p>
+          <button class="button button-primary howto-enter" id="howto-enter" type="button"><span>IR A LA HABITACIÓN</span><span aria-hidden="true">→</span></button>
+        </div>
+        <div class="screen-footer"><span>LITTLE TIME</span><span>04 / 06</span></div>
       </section>
 
       <section class="screen screen-game" id="screen-game" aria-label="Juego principal" hidden>
@@ -122,6 +153,7 @@
               <div class="resource-pill happiness-pill">
                 <div class="mood-row"><span>FELICIDAD</span><strong><span id="mood-value">0</span>/100</strong></div>
                 <div class="mood-track" role="progressbar" aria-label="Felicidad del personaje" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="mood-progress"><span id="mood-fill"></span></div>
+                <div class="mood-state-row"><span id="mood-state">Conociéndonos</span><span id="mood-feedback" aria-live="polite"></span></div>
               </div>
             </section>
             <button class="mini-game-button" id="open-minigame" type="button">MINIJUEGOS</button>
@@ -142,6 +174,14 @@
               <div class="runner-hud"><span id="runner-time">35 s</span><span id="runner-score">0 abreviaciones</span><span id="runner-lives">♥ ♥ ♥</span></div>
               <canvas id="runner-canvas" width="760" height="320" aria-label="Juego de saltos: usa las flechas arriba y abajo para esquivar obstáculos y recoge abreviaciones"></canvas>
               <p class="runner-instructions">↑ saltar las piedras · ↓ agacharte bajo las nubes</p>
+            </div>
+            <div class="order-game" id="order-game" hidden>
+              <div class="order-hud"><span id="order-round">MENSAJE 1 / 5</span><span id="order-time">30 s</span><span id="order-score">0 / 5</span></div>
+              <p class="order-instructions">Toca las piezas en orden para reconstruir el mensaje. Puedes deshacer la última elección.</p>
+              <div class="order-answer" id="order-answer" aria-label="Mensaje reconstruido" aria-live="polite"></div>
+              <div class="order-tiles" id="order-tiles" aria-label="Piezas del mensaje"></div>
+              <div class="order-controls"><button type="button" class="order-undo" id="order-undo">DESHACER</button><button type="button" class="order-check" id="order-check">COMPROBAR</button></div>
+              <p class="order-feedback" id="order-feedback" aria-live="polite"></p>
             </div>
             <div class="mini-result" id="mini-result" hidden></div>
             <button type="button" class="mini-again mini-return" id="mini-return" hidden>Volver a los minijuegos</button>
@@ -166,7 +206,7 @@
           <button class="button button-primary" id="play-again-button" type="button"><span>JUGAR OTRA VEZ</span><span aria-hidden="true">↻</span></button>
           <p class="micro-copy">44 minutos es una estimación de seis meses basada en el promedio de las conversaciones analizadas.</p>
         </div>
-        <div class="screen-footer"><span>LITTLE TIME</span><span>04 / 04</span></div>
+        <div class="screen-footer"><span>LITTLE TIME</span><span>06 / 06</span></div>
       </section>
     </main>
     </div>
